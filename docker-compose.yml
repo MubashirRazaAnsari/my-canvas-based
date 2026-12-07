@@ -1,0 +1,34 @@
+# Full-Stack Orchestration for Local Development/Testing
+version: '3.8'
+
+services:
+  # The Python PDF Compiler Backend
+  # Exposed as http://localhost:8000
+  backend:
+    build: 
+      context: ./workers
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # The Next.js Studio Frontend
+  # Exposed as http://localhost:3000
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        # Connect to the local backend port (via standard loopback)
+        - NEXT_PUBLIC_COMPILER_URL=http://localhost:8000
+    ports:
+      - "3000:3000"
+    depends_on:
+      backend:
+        condition: service_healthy
+    environment:
+      - NEXT_PUBLIC_COMPILER_URL=http://localhost:8000

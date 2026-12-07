@@ -133,6 +133,7 @@ class PipelineCompiler:
                         'text': payload.get('text'),
                         'fontSize': payload.get('fontSize', 14),
                         'color': payload.get('color', '#000000'),
+                        'backgroundColor': payload.get('backgroundColor'),
                         'rect': payload.get('rect')
                     }
                 })
@@ -371,6 +372,10 @@ class PipelineCompiler:
             rh = (rect['h'] / 100.0) * height
             
             if type == 'TEXT':
+                background_hex = payload.get('backgroundColor')
+                if background_hex:
+                    can.setFillColor(colors.HexColor(background_hex))
+                    can.rect(rx, ry, rw, rh, fill=1, stroke=0)
                 can.setFillColor(c)
                 # Approximate vertical baseline adjustment for text in box
                 font_size = payload.get('fontSize', 14)
